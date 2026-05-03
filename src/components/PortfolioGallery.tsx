@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Share2, Download, Trash2, Calendar, IndianRupee } from 'lucide-react';
+import { Share2, Download, Trash2, Calendar, IndianRupee, Instagram } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ProductDetails } from '../constants';
 
@@ -26,9 +26,38 @@ export default function PortfolioGallery({ products, onDelete }: PortfolioGaller
     );
   }
 
-  const shareOnWhatsApp = (product: ProductDetails) => {
+  const shareProduct = async (product: ProductDetails) => {
     const text = `Check out my latest handcrafted work: ${product.aiSuggestedTitle || product.name}. Made with ${product.woodType}. Price: ₹${product.price}`;
+    
+    // Try native sharing first (best for Instagram/WhatsApp on mobile)
+    if (navigator.share) {
+      try {
+        // Convert data URL to file for sharing if possible
+        const response = await fetch(product.image);
+        const blob = await response.blob();
+        const file = new File([blob], `${product.name.replace(/\s+/g, '_')}.jpg`, { type: 'image/jpeg' });
+
+        await navigator.share({
+          files: [file],
+          title: 'Shilpa-Kala Artisan Showcase',
+          text: text,
+        });
+        return;
+      } catch (err) {
+        console.log('Native share failed or cancelled', err);
+      }
+    }
+
+    // Fallback to WhatsApp
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+  };
+
+  const shareOnInstagram = () => {
+    // Instagram doesn't have a direct share URL for content from browser, 
+    // best approach is redirecting to Instagram or suggesting download.
+    // For now, we'll open Instagram and suggest they post their branded photo.
+    alert("To share on Instagram: Download the photo first, then open Instagram to post it as a story or post.");
+    window.open('https://www.instagram.com/');
   };
 
   const downloadImage = (base64: string, name: string) => {
@@ -56,20 +85,27 @@ export default function PortfolioGallery({ products, onDelete }: PortfolioGaller
             />
             
             {/* Hover Actions */}
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
               <button 
                 onClick={() => downloadImage(product.image, product.name)}
-                className="w-12 h-12 rounded-full bg-white text-[#141414] flex items-center justify-center hover:scale-110 transition-transform"
+                className="w-10 h-10 rounded-full bg-white text-[#141414] flex items-center justify-center hover:scale-110 transition-transform"
                 title="Download"
               >
-                <Download size={20} />
+                <Download size={18} />
               </button>
               <button 
-                onClick={() => shareOnWhatsApp(product)}
-                className="w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center hover:scale-110 transition-transform"
-                title="Share on WhatsApp"
+                onClick={() => shareProduct(product)}
+                className="w-10 h-10 rounded-full bg-[#5A5A40] text-white flex items-center justify-center hover:scale-110 transition-transform"
+                title="Smart Share"
               >
-                <Share2 size={20} />
+                <Share2 size={18} />
+              </button>
+              <button 
+                onClick={() => shareOnInstagram()}
+                className="w-10 h-10 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 text-white flex items-center justify-center hover:scale-110 transition-transform"
+                title="Share to Instagram"
+              >
+                <Instagram size={18} />
               </button>
             </div>
 
