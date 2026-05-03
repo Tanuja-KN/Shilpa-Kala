@@ -1,0 +1,12 @@
+{
+  "name": "Shilpa-Kala",
+  "description": "A professional digital portfolio assistant for artisans to capture, brand, and showcase their handicrafts with luxury-grade photography.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "GenAI Portfolio Assistant",
+    "Guided Camera Overlay",
+    "Heritage Branding Suite"
+  ]
+}
