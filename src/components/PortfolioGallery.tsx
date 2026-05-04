@@ -4,8 +4,8 @@
  */
 
 import React from 'react';
-import { Share2, Download, Trash2, Calendar, IndianRupee, Instagram } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Share2, Download, Trash2, Calendar, IndianRupee, Instagram, Link as LinkIcon, Check } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { ProductDetails } from '../constants';
 
 interface PortfolioGalleryProps {
@@ -14,6 +14,8 @@ interface PortfolioGalleryProps {
 }
 
 export default function PortfolioGallery({ products, onDelete }: PortfolioGalleryProps) {
+  const [copiedId, setCopiedId] = React.useState<string | null>(null);
+
   if (products.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center px-6">
@@ -25,6 +27,13 @@ export default function PortfolioGallery({ products, onDelete }: PortfolioGaller
       </div>
     );
   }
+
+  const copyToClipboard = (product: ProductDetails) => {
+    const text = `*${product.aiSuggestedTitle || product.name}*\nMaterial: ${product.woodType}\nPrice: ₹${product.price}\n\nHandcrafted Heritage by Shilpa-Kala`;
+    navigator.clipboard.writeText(text);
+    setCopiedId(product.id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   const shareProduct = async (product: ProductDetails) => {
     const text = `Check out my latest handcrafted work: ${product.aiSuggestedTitle || product.name}. Made with ${product.woodType}. Price: ₹${product.price}`;
@@ -106,6 +115,25 @@ export default function PortfolioGallery({ products, onDelete }: PortfolioGaller
                 title="Share to Instagram"
               >
                 <Instagram size={18} />
+              </button>
+              <button 
+                onClick={() => copyToClipboard(product)}
+                className="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center hover:scale-110 transition-transform relative"
+                title="Copy Details"
+              >
+                {copiedId === product.id ? <Check size={18} /> : <LinkIcon size={18} />}
+                <AnimatePresence>
+                  {copiedId === product.id && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="absolute -top-10 bg-zinc-900 text-white text-[10px] py-1 px-2 rounded whitespace-nowrap"
+                    >
+                      Copied!
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </button>
             </div>
 
