@@ -42,7 +42,15 @@ export async function checkPhotoQuality(base64Image: string) {
       contents: {
         parts: [
           {
-            text: "Analyze this product photo for lighting and composition. Is it professional enough for a global luxury catalog? Provide a quality score (0-100) and one tips for improvement if needed. Return JSON: { \"score\": 85, \"tip\": \"...\" }",
+            text: `Analyze this product photo for lighting and composition. 
+            Is it professional enough for a global luxury catalog? 
+            Provide:
+            1. A quality score (0-100).
+            2. Specific, actionable lighting feedback (e.g., 'avoid direct sunlight', 'use a soft, diffused light').
+            3. Specific, actionable composition tips (e.g., 'ensure the product fills 70% of the frame', 'center the object better').
+            4. One primary tip for immediate improvement.
+
+            Return JSON format exactly: { "score": 85, "lighting": "...", "composition": "...", "tip": "..." }`,
           },
           {
             inlineData: {
@@ -59,6 +67,11 @@ export async function checkPhotoQuality(base64Image: string) {
     return JSON.parse(cleanText);
   } catch (error) {
     console.error("Gemini quality check failed:", error);
-    return { score: 70, tip: "Try to take the photo in natural daylight." };
+    return { 
+      score: 70, 
+      lighting: "Aim for soft, natural light.", 
+      composition: "Ensure the product is centered.", 
+      tip: "Try to take the photo in natural daylight." 
+    };
   }
 }

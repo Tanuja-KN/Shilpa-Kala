@@ -20,7 +20,14 @@ export default function BrandingStudio({ image, onSave, onCancel }: BrandingStud
   const [woodType, setWoodType] = useState('Channapatna Wood');
   const [price, setPrice] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
-  const [aiData, setAiData] = useState<{ title?: string; description?: string; score?: number; tip?: string } | null>(null);
+  const [aiData, setAiData] = useState<{ 
+    title?: string; 
+    description?: string; 
+    score?: number; 
+    lighting?: string;
+    composition?: string;
+    tip?: string 
+  } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -167,10 +174,27 @@ export default function BrandingStudio({ image, onSave, onCancel }: BrandingStud
                     {aiData.score}%
                   </span>
                 </div>
+                
+                {aiData.lighting && (
+                  <div className="space-y-1">
+                    <p className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">Lighting</p>
+                    <p className="text-[10px] text-zinc-600 leading-relaxed">{aiData.lighting}</p>
+                  </div>
+                )}
+
+                {aiData.composition && (
+                  <div className="space-y-1">
+                    <p className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">Composition</p>
+                    <p className="text-[10px] text-zinc-600 leading-relaxed">{aiData.composition}</p>
+                  </div>
+                )}
+
                 {aiData.tip && (
-                  <p className="text-[10px] italic text-[#5A5A40] border-l-2 border-[#5A5A40]/20 pl-2">
-                    Tip: {aiData.tip}
-                  </p>
+                  <div className="pt-2 border-t border-[#5A5A40]/10">
+                    <p className="text-[10px] italic text-[#5A5A40] border-l-2 border-[#5A5A40]/20 pl-2">
+                       {aiData.tip}
+                    </p>
+                  </div>
                 )}
                 {aiData.title && (
                   <div className="pt-2 border-t border-[#5A5A40]/10">
